@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICORA - Iniciar Sesión</title>
+    
+    <!-- Theme Detection Script (Prevents flash of wrong theme) -->
+    <script>
+        const getPreferredTheme = () => {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                return 'dark'
+            }
+            return 'light'
+        }
+        document.documentElement.setAttribute('data-bs-theme', getPreferredTheme())
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            document.documentElement.setAttribute('data-bs-theme', getPreferredTheme())
+        })
+    </script>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            /* Light Theme Custom Variables */
+            --app-bg: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --glass-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --input-focus-border: #3b82f6;
+            --text-muted-custom: #64748b;
+            --primary-gradient: linear-gradient(135deg, #2563eb, #3b82f6);
+            --primary-hover-gradient: linear-gradient(135deg, #1d4ed8, #2563eb);
+        }
+
+        [data-bs-theme="dark"] {
+            /* Dark Theme Custom Variables */
+            --app-bg: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+            --nav-bg: rgba(15, 23, 42, 0.85);
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --input-focus-border: #3b82f6;
+            --text-muted-custom: #94a3b8;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #60a5fa);
+            --primary-hover-gradient: linear-gradient(135deg, #60a5fa, #93c5fd);
+            --bs-body-bg: var(--app-bg);
+            --bs-body-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--app-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .navbar-glass {
+            background: var(--nav-bg) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-control, .form-select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 0.75rem;
+            padding: 0.6rem 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--input-bg);
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.15);
+        }
+
+        .input-group-text {
+            background-color: transparent;
+            border-color: var(--input-border);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            font-weight: 500;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px -3px rgba(59, 130, 246, 0.3);
+            background: var(--primary-hover-gradient);
+        }
+
+        .text-muted-custom {
+            color: var(--text-muted-custom) !important;
+        }
+
+        main { flex-grow: 1; }
+        
+        /* Smooth transitions for interactive elements */
+        a, button, .badge { transition: all 0.2s ease-in-out; }
+    </style>
+    </head>
+<body>
+    
+    <main class="py-5">
+        <div class="container">
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+        <div class="col-md-5">
+            <div class="glass-card p-5 text-center">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-broadcast fs-1"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1 text-body">SICORA</h2>
+                    <p class="text-body-secondary small">Sistema de Control de Radios</p>
+                </div>
+
+                <form method="POST" action="http://127.0.0.1:8000/login" class="text-start">
+                    <input type="hidden" name="_token" value="97t7xZwGY9F6BGPyXjNPv9u4BC28UofRbt0NOTbH" autocomplete="off">                    
+                    <div class="mb-4">
+                        <label for="dni" class="form-label text-body-secondary small fw-semibold">Documento de Identidad (DNI)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-body-secondary"><i class="bi bi-person"></i></span>
+                            <input id="dni" type="text" class="form-control border-start-0 ps-0 text-body " name="dni" value="" required autocomplete="dni" autofocus placeholder="Ingresa tu DNI">
+                        </div>
+                                            </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label text-body-secondary small fw-semibold">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-body-secondary"><i class="bi bi-lock"></i></span>
+                            <input id="password" type="password" class="form-control border-start-0 ps-0 text-body " name="password" required autocomplete="current-password" placeholder="••••••••">
+                        </div>
+                                            </div>
+
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary py-2 fw-semibold rounded-pill">
+                            Ingresar <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="text-center mt-4">
+                <p class="text-body-secondary small">&copy; 2026 OTI - Gobierno Regional de Tacna</p>
+            </div>
+        </div>
+    </div>
+</div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>

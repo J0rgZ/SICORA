@@ -1,163 +1,316 @@
 @extends('layouts.app')
 
-@section('title', 'Registrar Nueva Radio')
+@section('title', isset($radio) ? 'Editar Radio' : 'Registrar Radio')
+@section('page_title', isset($radio) ? 'Editar Radio' : 'Registrar Radio')
 
 @section('content')
-<div class="max-w-4xl mx-auto">
-    <div class="flex items-center justify-between mb-6">
-        <div>
-            <h2 class="text-2xl font-bold text-gray-800 tracking-tight flex items-center"><i class="ph-fill ph-plus-circle text-gore-red mr-2"></i> Alta de Equipo</h2>
-            <p class="text-sm text-gray-500 font-medium mt-1">Registro manual individual en el inventario</p>
+<div style="max-width:820px; margin:0 auto;">
+
+    {{-- Page Header --}}
+    <div class="page-header" style="margin-bottom:20px;">
+        <div class="page-header-left">
+            <div class="page-eyebrow">
+                <i class="ph-fill ph-walkie-talkie"></i> Gestión de Inventario
+            </div>
+            <h2 class="page-title">
+                <i class="ph-fill {{ isset($radio) ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                {{ isset($radio) ? 'Editar Radio' : 'Registrar Radio' }}
+            </h2>
+            <p class="page-subtitle">
+                {{ isset($radio) ? 'Modifica los datos de la radio #' . $radio->nro_serie : 'Alta de equipo individual al inventario de OTI' }}
+            </p>
         </div>
-        <a href="{{ route('admin.inventory') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
-            <i class="ph ph-arrow-left mr-2"></i> Volver al inventario
+        <a href="{{ route('admin.inventory') }}" class="btn btn-ghost">
+            <i class="ph ph-arrow-left"></i> Volver al Inventario
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <form action="{{ route('admin.inventory.store') }}" method="POST" enctype="multipart/form-data" class="divide-y divide-gray-100">
-            @csrf
-            
-            <!-- Equipo Section -->
-            <div class="p-6 sm:p-8">
-                <h5 class="text-base font-bold text-gray-900 flex items-center mb-6"><i class="ph-fill ph-radio mr-2 text-gore-red text-xl"></i> Datos Técnicos del Equipo</h5>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div class="sm:col-span-2 lg:col-span-1">
-                        <label for="nro_serie" class="block text-sm font-semibold text-gray-700 mb-1">Número de Serie <span class="text-red-500">*</span></label>
-                        <input type="text" id="nro_serie" name="nro_serie" value="{{ old('nro_serie') }}" required placeholder="Obligatorio (Único)" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red focus:bg-white transition-colors @error('nro_serie') border-red-500 border-2 @enderror">
-                        @error('nro_serie')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                    </div>
+    <form action="{{ isset($radio) ? route('admin.inventory.update', $radio->id) : route('admin.inventory.store') }}"
+          method="POST" enctype="multipart/form-data">
+        @csrf
+        @if(isset($radio)) @method('PUT') @endif
 
-                    <div class="sm:col-span-1 lg:col-span-1">
-                        <label for="cod_patrimonial" class="block text-sm font-semibold text-gray-700 mb-1">Código Patrimonial</label>
-                        <input type="text" id="cod_patrimonial" name="cod_patrimonial" value="{{ old('cod_patrimonial') }}" placeholder="Opcional" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red focus:bg-white transition-colors">
-                        @error('cod_patrimonial')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                    </div>
-                    
-                    <div class="sm:col-span-1 lg:col-span-1">
-                        <label for="estado_operativo" class="block text-sm font-semibold text-gray-700 mb-1">Estado Operativo <span class="text-red-500">*</span></label>
-                        <div class="relative">
-                            <select id="estado_operativo" name="estado_operativo" required class="appearance-none w-full px-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red focus:bg-white transition-colors pr-10">
-                                <option value="Operativo" {{ old('estado_operativo') == 'Operativo' ? 'selected' : '' }}>Operativo</option>
-                                <option value="Regular" {{ old('estado_operativo') == 'Regular' ? 'selected' : '' }}>Regular</option>
-                                <option value="Mantenimiento" {{ old('estado_operativo') == 'Mantenimiento' ? 'selected' : '' }}>En Mantenimiento</option>
-                                <option value="Malo" {{ old('estado_operativo') == 'Malo' ? 'selected' : '' }}>Malo</option>
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
-                                <i class="ph ph-caret-down"></i>
-                            </div>
+        {{-- ===== SECCIÓN 1: Datos Técnicos ===== --}}
+        <div class="section-card" style="margin-bottom:14px;">
+            <div class="section-header">
+                <div class="section-icon red"><i class="ph-fill ph-walkie-talkie"></i></div>
+                <div>
+                    <p class="section-title">Datos Técnicos del Equipo</p>
+                    <p class="section-sub">Identificación y características del handy</p>
+                </div>
+            </div>
+            <div class="section-body">
+                {{-- Row 1: Serie / Cód / Estado --}}
+                <div class="field-grid cols-3" style="margin-bottom:14px;">
+                    <div class="field-group">
+                        <label class="field-label" for="nro_serie">
+                            N° de Serie <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-barcode input-icon"></i>
+                            <input type="text" id="nro_serie" name="nro_serie"
+                                   value="{{ old('nro_serie', $radio->nro_serie ?? '') }}"
+                                   class="form-input {{ $errors->has('nro_serie') ? 'has-error' : '' }}"
+                                   placeholder="Ej. 446NJE8021" required>
                         </div>
-                        @error('estado_operativo')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                        @error('nro_serie')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
                     </div>
-
-                    <div class="sm:col-span-2 lg:col-span-1">
-                        <label for="marca" class="block text-sm font-semibold text-gray-700 mb-1">Marca <span class="text-red-500">*</span></label>
-                        <input type="text" id="marca" name="marca" value="{{ old('marca', 'Motorola') }}" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red focus:bg-white transition-colors">
-                        @error('marca')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                    <div class="field-group">
+                        <label class="field-label" for="cod_patrimonial">
+                            Cód. Patrimonial <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-hash input-icon"></i>
+                            <input type="text" id="cod_patrimonial" name="cod_patrimonial"
+                                   value="{{ old('cod_patrimonial', $radio->cod_patrimonial ?? '') }}"
+                                   class="form-input"
+                                   placeholder="Ej. 1020034">
+                        </div>
+                        @error('cod_patrimonial')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
                     </div>
-
-                    <div class="sm:col-span-1 lg:col-span-1">
-                        <label for="modelo" class="block text-sm font-semibold text-gray-700 mb-1">Modelo <span class="text-red-500">*</span></label>
-                        <input type="text" id="modelo" name="modelo" value="{{ old('modelo', 'DEP450') }}" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red focus:bg-white transition-colors">
-                        @error('modelo')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                    <div class="field-group">
+                        <label class="field-label" for="estado_operativo">
+                            Estado Operativo <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-cell-signal-full input-icon"></i>
+                            <select id="estado_operativo" name="estado_operativo" required
+                                    class="form-select {{ $errors->has('estado_operativo') ? 'has-error' : '' }}">
+                                @foreach(['Operativo','Regular','Mantenimiento','Malo'] as $op)
+                                    <option value="{{ $op }}"
+                                        {{ old('estado_operativo', $radio->estado_operativo ?? 'Operativo') === $op ? 'selected' : '' }}>
+                                        {{ $op === 'Mantenimiento' ? 'En Mantenimiento' : $op }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('estado_operativo')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
                     </div>
+                </div>
 
-                    <div class="sm:col-span-2 lg:col-span-1">
-                        <label for="proyecto_origen" class="block text-sm font-semibold text-gray-700 mb-1">Proyecto de Origen <span class="text-xs text-gray-400 font-normal">(Opcional)</span></label>
-                        <input type="text" id="proyecto_origen" name="proyecto_origen" value="{{ old('proyecto_origen') }}" placeholder="Ej. Proyecto Banda Ancha 2023" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red focus:bg-white transition-colors">
-                        @error('proyecto_origen')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                {{-- Row 2: Marca / Modelo / Proyecto --}}
+                <div class="field-grid cols-3">
+                    <div class="field-group">
+                        <label class="field-label" for="marca">
+                            Marca <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-tag input-icon"></i>
+                            <input type="text" id="marca" name="marca"
+                                   value="{{ old('marca', $radio->marca ?? 'Motorola') }}"
+                                   class="form-input {{ $errors->has('marca') ? 'has-error' : '' }}"
+                                   placeholder="Ej. Motorola" required>
+                        </div>
+                        @error('marca')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="modelo">
+                            Modelo <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-identification-badge input-icon"></i>
+                            <input type="text" id="modelo" name="modelo"
+                                   value="{{ old('modelo', $radio->modelo ?? 'DEP450') }}"
+                                   class="form-input {{ $errors->has('modelo') ? 'has-error' : '' }}"
+                                   placeholder="Ej. DEP450" required>
+                        </div>
+                        @error('modelo')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="proyecto_origen">
+                            Proyecto de Origen <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-briefcase input-icon"></i>
+                            <input type="text" id="proyecto_origen" name="proyecto_origen"
+                                   value="{{ old('proyecto_origen', $radio->proyecto_origen ?? '') }}"
+                                   class="form-input"
+                                   placeholder="Ej. Proyecto Banda Ancha 2023">
+                        </div>
+                        @error('proyecto_origen')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Asignación Section -->
-            <div class="p-6 sm:p-8 bg-gray-50/50">
-                <h5 class="text-base font-bold text-gray-900 flex items-center mb-2"><i class="ph-fill ph-map-pin mr-2 text-gore-red text-xl"></i> Asignación Inicial</h5>
-                <div class="mb-5 p-3 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center text-sm text-indigo-800">
-                    <i class="ph-fill ph-info text-indigo-500 text-lg mr-2 flex-shrink-0"></i>
-                    <span>Todo equipo se da de alta bajo custodia de <b>OTI</b>. Para transferir a otra área, use la opción de <b>Mover Radio</b> desde el inventario.</span>
+        {{-- ===== SECCIÓN 2: Asignación ===== --}}
+        @if(!isset($radio))
+        <div class="section-card" style="margin-bottom:14px;">
+            <div class="section-header">
+                <div class="section-icon indigo"><i class="ph-fill ph-map-pin"></i></div>
+                <div>
+                    <p class="section-title">Asignación Inicial</p>
+                    <p class="section-sub">Ubicación y responsable al momento del alta</p>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">Área Actual (Custodia Inicial)</label>
+            </div>
+            <div class="section-body">
+                {{-- Info banner --}}
+                <div style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; background:rgba(79,70,229,.07); border:1px solid rgba(79,70,229,.2); border-radius:10px; margin-bottom:16px;">
+                    <i class="ph-fill ph-info" style="color:#4f46e5; font-size:18px; flex-shrink:0; margin-top:1px;"></i>
+                    <p style="font-size:12.5px; color:#3730a3; line-height:1.6; font-weight:500;">
+                        Todo equipo se da de alta bajo custodia de <strong>OTI</strong>.
+                        Para transferir a otra área, usa la opción <strong>Historial</strong> desde el inventario.
+                    </p>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field-group">
+                        <label class="field-label">Área Inicial (Custodia OTI)</label>
                         @if(isset($otiArea))
                             <input type="hidden" name="area_actual_id" value="{{ $otiArea->id }}">
-                            <div class="w-full px-4 py-2.5 bg-indigo-50 border border-indigo-200 text-indigo-800 text-sm rounded-xl font-bold flex items-center">
-                                <i class="ph-fill ph-building mr-2"></i> {{ $otiArea->nombre }} (OTI)
+                            <div style="display:flex; align-items:center; gap:8px; padding:10px 14px; background:rgba(79,70,229,.07); border:1.5px solid rgba(79,70,229,.25); border-radius:8px; font-size:13.5px; font-weight:700; color:#4338ca;">
+                                <i class="ph-fill ph-building" style="font-size:16px;"></i>
+                                {{ $otiArea->nombre }} <span style="font-size:11px; color:#818cf8; font-weight:500; margin-left:4px;">(OTI)</span>
                             </div>
                         @else
-                            <select id="area_actual_id" name="area_actual_id" required class="appearance-none w-full px-4 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red transition-colors pr-10 shadow-sm">
-                                @foreach($areas as $area)
-                                    <option value="{{ $area->id }}" {{ old('area_actual_id') == $area->id ? 'selected' : '' }}>{{ $area->nombre }}</option>
-                                @endforeach
-                            </select>
+                            <div class="input-wrap">
+                                <i class="ph ph-buildings input-icon"></i>
+                                <select name="area_actual_id" required class="form-select">
+                                    @foreach($areas as $area)
+                                        <option value="{{ $area->id }}" {{ old('area_actual_id') == $area->id ? 'selected' : '' }}>
+                                            {{ $area->nombre }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         @endif
                     </div>
-
-                    <div>
-                        <label for="responsable_actual_id" class="block text-sm font-semibold text-gray-700 mb-1">Usuario Responsable <span class="text-xs text-gray-400 font-normal ml-1">(Opcional)</span></label>
-                        <div class="relative">
-                            <select id="responsable_actual_id" name="responsable_actual_id" class="appearance-none w-full px-4 py-2.5 bg-white border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-gore-red focus:border-gore-red transition-colors pr-10 shadow-sm">
-                                <option value="" selected>Sin Asignar Inmediatamente</option>
+                    <div class="field-group">
+                        <label class="field-label" for="responsable_actual_id">
+                            Responsable
+                            <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-user input-icon"></i>
+                            <select id="responsable_actual_id" name="responsable_actual_id" class="form-select">
+                                <option value="">Sin asignar inmediatamente</option>
                                 @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ old('responsable_actual_id') == $user->id ? 'selected' : '' }}>{{ $user->nombres }} {{ $user->apellidos }}</option>
+                                    <option value="{{ $user->id }}" {{ old('responsable_actual_id') == $user->id ? 'selected' : '' }}>
+                                        {{ $user->nombres }} {{ $user->apellidos }}
+                                    </option>
                                 @endforeach
                             </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
-                                <i class="ph ph-caret-down"></i>
-                            </div>
                         </div>
-                        @error('responsable_actual_id')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                        @error('responsable_actual_id')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>
+        </div>
+        @endif
 
-            <!-- Accesorios Section -->
-            <div class="p-6 sm:p-8">
-                <h5 class="text-base font-bold text-gray-900 flex items-center mb-2"><i class="ph-fill ph-package mr-2 text-gore-red text-xl"></i> Accesorios Incluidos</h5>
-                <p class="text-xs text-gray-500 mb-5">Marca qué accesorios están presentes físicamente junto con la radio al momento de su ingreso a OTI.</p>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                    @foreach([
-                        ['field' => 'inc_bateria',      'label' => 'Batería',      'icon' => 'ph-battery-full'],
-                        ['field' => 'inc_antena',       'label' => 'Antena',        'icon' => 'ph-broadcast'],
-                        ['field' => 'inc_cargador',     'label' => 'Cargador',      'icon' => 'ph-plugs'],
-                        ['field' => 'inc_power_supply', 'label' => 'Power Supply',  'icon' => 'ph-lightning'],
-                        ['field' => 'inc_belt_clip',    'label' => 'Belt Clip',     'icon' => 'ph-paperclip'],
-                    ] as $acc)
-                    <label for="{{ $acc['field'] }}" class="flex flex-col items-center justify-center p-3 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:bg-green-50 hover:border-green-400 transition-all has-[:checked]:bg-green-50 has-[:checked]:border-green-500">
-                        <input type="checkbox" id="{{ $acc['field'] }}" name="{{ $acc['field'] }}" value="1" checked
-                               class="sr-only peer">
-                        <i class="ph-fill {{ $acc['icon'] }} text-2xl mb-1.5 text-gray-300 peer-checked:text-green-500"></i>
-                        <span class="text-xs font-bold text-gray-500 text-center peer-checked:text-green-700">{{ $acc['label'] }}</span>
-                        <span class="text-[10px] font-bold text-gray-300 peer-checked:text-green-500 mt-0.5 uppercase tracking-widest peer-checked:block">Incluido</span>
+        {{-- ===== SECCIÓN 3: Accesorios ===== --}}
+        <div class="section-card" style="margin-bottom:14px;">
+            <div class="section-header">
+                <div class="section-icon green"><i class="ph-fill ph-package"></i></div>
+                <div>
+                    <p class="section-title">Accesorios Incluidos</p>
+                    <p class="section-sub">Marca los accesorios presentes físicamente al ingreso</p>
+                </div>
+            </div>
+            <div class="section-body">
+                <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:10px;">
+                    @php
+                        $accs = [
+                            ['field' => 'inc_bateria',      'label' => 'Batería',     'icon' => 'ph-battery-full'],
+                            ['field' => 'inc_antena',       'label' => 'Antena',       'icon' => 'ph-broadcast'],
+                            ['field' => 'inc_cargador',     'label' => 'Cargador',     'icon' => 'ph-plugs'],
+                            ['field' => 'inc_power_supply', 'label' => 'Power Supply', 'icon' => 'ph-lightning'],
+                            ['field' => 'inc_belt_clip',    'label' => 'Belt Clip',    'icon' => 'ph-paperclip'],
+                        ];
+                    @endphp
+                    @foreach($accs as $acc)
+                    <label for="{{ $acc['field'] }}" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px; border:2px solid #e5e7eb; border-radius:10px; cursor:pointer; text-align:center; user-select:none; transition:all .2s;"
+                           onmouseenter="this.style.borderColor='#059669'; this.style.background='rgba(5,150,105,.04)'"
+                           onmouseleave="if(!this.querySelector('input').checked){this.style.borderColor='#e5e7eb'; this.style.background=''}">
+                        <input type="checkbox" id="{{ $acc['field'] }}" name="{{ $acc['field'] }}" value="1"
+                               {{ old($acc['field'], isset($radio) ? $radio->{$acc['field']} : 1) ? 'checked' : '' }}
+                               class="acc-checkbox"
+                               onchange="updateAcc(this)"
+                               style="display:none;">
+                        <i class="ph-fill {{ $acc['icon'] }}" style="font-size:24px; color:#9ca3af; transition:color .2s;"></i>
+                        <span style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#6b7280;">{{ $acc['label'] }}</span>
                     </label>
                     @endforeach
                 </div>
             </div>
+        </div>
 
-            <!-- Docs Section -->
-            <div class="p-6 sm:p-8">
-                <h5 class="text-base font-bold text-gray-900 flex items-center mb-6"><i class="ph-fill ph-file-pdf mr-2 text-gore-red text-xl"></i> Documentación de Origen <span class="bg-gray-100 text-gray-600 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded ml-2">Opcional</span></h5>
-                
-                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5 flex items-start">
-                    <i class="ph-fill ph-info text-blue-500 text-xl mt-0.5 mr-3 flex-shrink-0"></i>
-                    <p class="text-sm text-blue-800 leading-relaxed font-medium">Si adjuntas un archivo PDF, el sistema lo catalogará automáticamente como la <strong>Guía de Desplazamiento Inicial</strong> y abrirá un movimiento de préstamo directo hacia el área y responsable configurados. El operador serás tú.</p>
-                </div>
-
+        {{-- ===== SECCIÓN 4: Documentación (solo crear) ===== --}}
+        @if(!isset($radio))
+        <div class="section-card" style="margin-bottom:14px;">
+            <div class="section-header">
+                <div class="section-icon dark-icon"><i class="ph-fill ph-file-pdf"></i></div>
                 <div>
-                    <label for="guia_pdf" class="block text-sm font-semibold text-gray-700 mb-2">Guía de Desplazamiento Escaneada <span class="text-xs text-gray-400 font-normal ml-1">(Solo PDF)</span></label>
-                    <input type="file" id="guia_pdf" name="guia_pdf" accept=".pdf" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gore-red file:text-white hover:file:bg-[#8A202F] file:transition-colors file:cursor-pointer border border-gray-200 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
-                    @error('guia_pdf')<p class="mt-1 flex items-center text-xs text-red-500 font-medium"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                    <p class="section-title">Documentación de Origen <span style="font-size:10px; color:#9ca3af; font-weight:500; margin-left:6px;">Opcional</span></p>
+                    <p class="section-sub">Guía de desplazamiento escaneada si el equipo viene con documento previo</p>
                 </div>
             </div>
-
-            <!-- Footer / Submit -->
-            <div class="px-6 py-5 bg-gray-50 flex items-center justify-end rounded-b-2xl border-t border-gray-100">
-                <button type="submit" class="inline-flex justify-center items-center py-2.5 px-6 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-gore-red hover:bg-[#8A202F] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gore-red transition-all transform hover:-translate-y-0.5">
-                    <i class="ph-bold ph-check text-lg mr-2"></i> Confirmar y Guardar Registro
-                </button>
+            <div class="section-body">
+                <div style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; background:rgba(59,130,246,.07); border:1px solid rgba(59,130,246,.2); border-radius:10px; margin-bottom:16px;">
+                    <i class="ph-fill ph-info" style="color:#3b82f6; font-size:18px; flex-shrink:0; margin-top:1px;"></i>
+                    <p style="font-size:12.5px; color:#1e40af; line-height:1.6;">
+                        Si adjuntas un PDF, el sistema lo catalogará como la <strong>Guía de Desplazamiento Inicial</strong>
+                        y abrirá un movimiento de préstamo directo al área y responsable configurados.
+                    </p>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="guia_pdf">
+                        Guía de Desplazamiento (PDF)
+                        <span class="optional">Solo PDF</span>
+                    </label>
+                    <input type="file" id="guia_pdf" name="guia_pdf" accept=".pdf"
+                           style="display:block; width:100%; font-size:13px; color:#6b7280; border:1.5px solid #e5e7eb; border-radius:8px; padding:8px 12px; background:#f9fafb; cursor:pointer;"
+                           class="{{ $errors->has('guia_pdf') ? 'has-error' : '' }}">
+                    @error('guia_pdf')
+                        <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
-        </form>
-    </div>
+        </div>
+        @endif
+
+        {{-- Footer --}}
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding:4px 0 20px;">
+            <a href="{{ route('admin.inventory') }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="ph-bold ph-check"></i>
+                {{ isset($radio) ? 'Guardar Cambios' : 'Confirmar y Guardar' }}
+            </button>
+        </div>
+    </form>
 </div>
+
+<script>
+    // Sync checkbox visual state on load and on change
+    function updateAcc(checkbox) {
+        const label = checkbox.closest('label');
+        const icon  = label.querySelector('i');
+        if (checkbox.checked) {
+            label.style.borderColor = '#059669';
+            label.style.background  = 'rgba(5,150,105,.06)';
+            icon.style.color = '#059669';
+        } else {
+            label.style.borderColor = '#e5e7eb';
+            label.style.background  = '';
+            icon.style.color = '#9ca3af';
+        }
+    }
+    // Apply visual state on page load
+    document.querySelectorAll('.acc-checkbox').forEach(cb => updateAcc(cb));
+</script>
+
 @endsection

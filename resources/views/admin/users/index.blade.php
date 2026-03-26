@@ -1,121 +1,111 @@
 @extends('layouts.app')
 
 @section('title', 'Gestión de Usuarios')
+@section('page_title', 'Gestión de Usuarios')
 
 @section('content')
-<div class="max-w-7xl mx-auto">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
-        <div>
-            <h2 class="text-2xl font-bold text-gray-800 tracking-tight flex items-center">
-                <i class="ph-fill ph-users text-gore-red mr-3 text-3xl"></i> Gestión de Usuarios
-            </h2>
-            <p class="text-sm text-gray-500 font-medium mt-1 ml-10">Administración de accesos y configuración de roles del sistema</p>
+<div>
+    {{-- Page Header --}}
+    <div class="page-header">
+        <div class="page-header-left">
+            <div class="page-eyebrow"><i class="ph-fill ph-users-three"></i> Administración</div>
+            <h2 class="page-title"><i class="ph-fill ph-users-three"></i> Gestión de Usuarios</h2>
+            <p class="page-subtitle">Administración de accesos y roles del sistema</p>
         </div>
-        <a href="{{ route('admin.users.create') }}" class="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 bg-gore-red text-sm font-bold rounded-lg text-white hover:bg-[#8A202F] transition-all shadow-md hover:-translate-y-0.5">
-            <i class="ph-bold ph-user-plus mr-2 text-lg"></i> Registrar Usuario
-        </a>
+        <div class="page-actions">
+            <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+                <i class="ph-bold ph-user-plus"></i> Registrar Usuario
+            </a>
+        </div>
     </div>
 
-    <!-- Alerts -->
-    @if(session('success'))
-        <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start animate-fade-in">
-            <i class="ph-fill ph-check-circle text-green-500 text-xl mr-3"></i>
-            <div>
-                <h4 class="text-sm font-bold text-green-800">Acción Completada</h4>
-                <p class="text-xs text-green-700 mt-0.5 font-medium">{{ session('success') }}</p>
+    {{-- Toolbar --}}
+    <div class="toolbar-card">
+        <form action="{{ route('admin.users.index') }}" method="GET" style="display:contents;">
+            <div class="search-wrap">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" name="search" class="search-input"
+                       value="{{ request('search') }}"
+                       placeholder="Buscar por DNI, nombres o apellidos…">
             </div>
-        </div>
-    @endif
-    
-    @if(session('error'))
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start animate-fade-in">
-            <i class="ph-fill ph-warning-circle text-red-500 text-xl mr-3"></i>
-            <div>
-                <h4 class="text-sm font-bold text-red-800">Error</h4>
-                <p class="text-xs text-red-700 mt-0.5 font-medium">{{ session('error') }}</p>
-            </div>
-        </div>
-    @endif
-
-    <!-- Toolbar / Search -->
-    <div class="bg-white rounded-t-2xl shadow-sm border border-gray-200 border-b-0 p-4">
-        <form action="{{ route('admin.users.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
-            <div class="relative flex-1">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class="ph ph-magnifying-glass text-gray-400 text-lg"></i>
-                </div>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por DNI, Nombres o Apellidos..." class="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent text-sm transition-colors">
-            </div>
-            <div class="flex gap-2">
-                <button type="submit" class="inline-flex justify-center items-center px-6 py-2.5 border border-gray-200 rounded-xl shadow-sm text-sm font-bold text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-200 transition-colors">
-                    Buscar
-                </button>
-                @if(request('search'))
-                    <a href="{{ route('admin.users.index') }}" class="inline-flex justify-center items-center px-4 py-2.5 border border-red-200 rounded-xl text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors" title="Limpiar búsqueda">
-                        <i class="ph-bold ph-x"></i>
-                    </a>
-                @endif
-            </div>
+            <button type="submit" class="btn btn-ghost">Buscar</button>
+            @if(request('search'))
+                <a href="{{ route('admin.users.index') }}" class="btn btn-ghost" style="color:var(--red); border-color:rgba(192,21,42,.2);">
+                    <i class="ph-bold ph-x"></i>
+                </a>
+            @endif
         </form>
     </div>
 
-    <!-- Table -->
-    <div class="bg-white rounded-b-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+    {{-- Table --}}
+    <div class="table-card">
+        <div style="overflow-x:auto;">
+            <table class="sc-table">
                 <thead>
-                    <tr class="bg-gray-50 border-b border-gray-200 mb-0 text-xs uppercase tracking-wider text-gray-500 font-bold">
-                        <th class="px-6 py-4 border-r border-gray-100 last:border-0 w-24">DNI</th>
-                        <th class="px-6 py-4 border-r border-gray-100 last:border-0">Identificación</th>
-                        <th class="px-6 py-4 border-r border-gray-100 last:border-0 w-32">Nivel de Rol</th>
-                        <th class="px-6 py-4 border-r border-gray-100 last:border-0 w-24 text-center">Acciones</th>
+                    <tr>
+                        <th>DNI</th>
+                        <th>Identificación</th>
+                        <th>Nivel de Rol</th>
+                        <th style="text-align:center; width:90px;">Acciones</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 text-sm">
-                    @forelse ($users as $user)
-                    <tr class="hover:bg-red-50/30 transition-colors group">
-                        <td class="px-6 py-4 text-gray-900 font-mono font-bold tracking-wide">
-                            {{ $user->dni }}
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center">
-                                <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold mr-3 border border-gray-200 uppercase">{{ substr($user->nombres, 0, 1) }}{{ substr($user->apellidos, 0, 1) }}</div>
+                <tbody>
+                    @forelse($users as $user)
+                    <tr>
+                        {{-- DNI --}}
+                        <td><span class="td-mono">{{ $user->dni }}</span></td>
+
+                        {{-- Nombre + avatar --}}
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:34px; height:34px; border-radius:50%; background:var(--red-dim); color:var(--red); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; border:1px solid rgba(192,21,42,.2);">
+                                    {{ substr($user->nombres,0,1) }}{{ substr($user->apellidos,0,1) }}
+                                </div>
                                 <div>
-                                    <span class="text-gray-900 font-bold block">{{ $user->nombres }} {{ $user->apellidos }}</span>
+                                    <p class="td-primary">{{ $user->nombres }} {{ $user->apellidos }}</p>
+                                    @if($user->cargo)
+                                        <p class="td-secondary">{{ $user->cargo }}</p>
+                                    @endif
                                 </div>
                                 @if($user->id === auth()->id())
-                                    <span class="ml-3 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800 border border-green-200">
-                                        TÚ
-                                    </span>
+                                    <span class="badge badge-green badge-pill" style="font-size:9px; padding:2px 7px;">TÚ</span>
                                 @endif
                             </div>
                         </td>
-                        <td class="px-6 py-4">
+
+                        {{-- Rol --}}
+                        <td>
                             @php
-                                $badgeClass = 'bg-gray-100 text-gray-800 border-gray-200';
-                                if ($user->rol == 'admin') {
-                                    $badgeClass = 'bg-red-100 text-red-800 border-red-200';
-                                } elseif ($user->rol == 'operador') {
-                                    $badgeClass = 'bg-blue-100 text-blue-800 border-blue-200';
-                                }
+                                $rolClass = match($user->rol) {
+                                    'admin'    => 'badge-red',
+                                    'operador' => 'badge-indigo',
+                                    default    => 'badge-gray',
+                                };
+                                $rolIcon = match($user->rol) {
+                                    'admin'    => 'ph-shield-star',
+                                    'operador' => 'ph-headset',
+                                    default    => 'ph-user',
+                                };
                             @endphp
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase border {{ $badgeClass }}">
-                                <i class="ph-fill {{ $user->rol == 'admin' ? 'ph-shield-star' : ($user->rol == 'operador' ? 'ph-headset' : 'ph-user') }} mr-1"></i>
+                            <span class="badge {{ $rolClass }}">
+                                <i class="ph-fill {{ $rolIcon }}"></i>
                                 {{ $user->rol }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-center">
-                            <div class="flex items-center justify-center space-x-2">
-                                <a href="{{ route('admin.users.edit', $user) }}" class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-200" title="Editar Rol o Datos">
-                                    <i class="ph-bold ph-pencil-simple text-lg"></i>
+
+                        {{-- Actions --}}
+                        <td>
+                            <div class="td-actions" style="justify-content:center;">
+                                <a href="{{ route('admin.users.edit', $user) }}"
+                                   class="action-btn edit" title="Editar usuario">
+                                    <i class="ph-bold ph-pencil-simple"></i>
                                 </a>
                                 @if($user->id !== auth()->id())
-                                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline" onsubmit="return confirm('ATENCIÓN: ¿Seguro que deseas eliminar este usuario? Si tiene actas, los registros podrían perder la integridad o quedar huérfanos.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-200" title="Dar de baja">
-                                        <i class="ph-bold ph-trash text-lg"></i>
+                                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" style="display:inline;"
+                                      onsubmit="return confirm('¿Seguro que deseas eliminar este usuario? Si tiene actas, los registros podrían quedar huérfanos.');">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="action-btn delete" title="Eliminar usuario">
+                                        <i class="ph-bold ph-trash"></i>
                                     </button>
                                 </form>
                                 @endif
@@ -124,21 +114,33 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="4" class="px-6 py-16 text-center">
-                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-50 mb-4 border border-gray-200">
-                                <i class="ph-bold ph-users text-3xl text-gray-400"></i>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-icon"><i class="ph-bold ph-users-three"></i></div>
+                                <p class="empty-title">
+                                    @if(request('search'))
+                                        Sin resultados para "{{ request('search') }}"
+                                    @else
+                                        No hay usuarios registrados
+                                    @endif
+                                </p>
+                                <p class="empty-sub">
+                                    @if(request('search'))
+                                        Intenta con otro parámetro de búsqueda
+                                    @else
+                                        Registra el primer usuario con el botón de arriba
+                                    @endif
+                                </p>
                             </div>
-                            <h3 class="text-sm font-bold text-gray-900">No se encontraron registros</h3>
-                            <p class="text-xs text-gray-500 mt-1">Acota tu búsqueda o intenta con otro parámetro.</p>
                         </td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        
+
         @if($users->hasPages())
-        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div class="pagination-wrap">
             {{ $users->links('vendor.pagination.tailwind') }}
         </div>
         @endif

@@ -1,123 +1,191 @@
 @extends('layouts.app')
 
 @section('title', isset($user) ? 'Editar Usuario' : 'Nuevo Usuario')
+@section('page_title', isset($user) ? 'Editar Usuario' : 'Nuevo Usuario')
 
 @section('content')
-<div class="max-w-4xl mx-auto">
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-8">
-        <div>
-            <h2 class="text-2xl font-bold text-gray-800 tracking-tight flex items-center">
-                <i class="ph-fill {{ isset($user) ? 'ph-pencil-simple' : 'ph-user-plus' }} text-gore-red mr-3 text-3xl"></i> 
-                {{ isset($user) ? 'Editar Usuario' : 'Crear Usuario' }}
+<div style="max-width:680px; margin:0 auto;">
+
+    {{-- Page Header --}}
+    <div class="page-header" style="margin-bottom:20px;">
+        <div class="page-header-left">
+            <div class="page-eyebrow"><i class="ph-fill ph-users-three"></i> Gestión de Usuarios</div>
+            <h2 class="page-title">
+                <i class="ph-fill {{ isset($user) ? 'ph-pencil-simple' : 'ph-user-plus' }}"></i>
+                {{ isset($user) ? 'Editar Usuario' : 'Nuevo Usuario' }}
             </h2>
-            <p class="text-sm text-gray-500 font-medium mt-1 ml-10">
-                {{ isset($user) ? 'Modificar datos de acceso y permisos' : 'Registrar nuevo administrador, operador o usuario base' }}
+            <p class="page-subtitle">
+                {{ isset($user) ? 'Modificar datos de acceso y permisos' : 'Registrar administrador, operador o usuario base' }}
             </p>
         </div>
-        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
-            <i class="ph ph-arrow-left mr-2"></i> Volver
+        <a href="{{ route('admin.users.index') }}" class="btn btn-ghost">
+            <i class="ph ph-arrow-left"></i> Volver
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <form action="{{ isset($user) ? route('admin.users.update', $user) : route('admin.users.store') }}" method="POST">
-            @csrf
-            @if(isset($user))
-                @method('PUT')
-            @endif
-            
-            <div class="p-6 md:p-8 space-y-6">
-                <!-- Row 1: DNI y Rol -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label for="dni" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Documento de Identidad (DNI) <span class="text-red-500">*</span></label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                <i class="ph ph-identification-card text-lg"></i>
-                            </div>
-                            <input type="text" id="dni" name="dni" value="{{ old('dni', $user->dni ?? '') }}" required maxlength="8" class="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('dni') border-red-500 @enderror">
-                        </div>
-                        @error('dni')<p class="mt-1 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                    </div>
+    <form action="{{ isset($user) ? route('admin.users.update', $user) : route('admin.users.store') }}" method="POST">
+        @csrf
+        @if(isset($user)) @method('PUT') @endif
 
-                    <div>
-                        <label for="rol" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Nivel de Acceso (Rol) <span class="text-red-500">*</span></label>
-                        <div class="relative">
-                            <select id="rol" name="rol" required class="appearance-none block w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all pr-10 @error('rol') border-red-500 @enderror">
-                                <option value="" disabled {{ !isset($user) ? 'selected' : '' }}>Selecciona un rol...</option>
-                                <option value="admin" {{ old('rol', $user->rol ?? '') === 'admin' ? 'selected' : '' }}>Administrador Total</option>
-                                <option value="operador" {{ old('rol', $user->rol ?? '') === 'operador' ? 'selected' : '' }}>Operador OTI</option>
-                                <option value="usuario" {{ old('rol', $user->rol ?? '') === 'usuario' ? 'selected' : '' }}>Usuario General Institucional</option>
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500"><i class="ph ph-caret-down"></i></div>
-                        </div>
-                        @error('rol')<p class="mt-1 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                    </div>
-                </div>
-
-                <!-- Row 2: Nombres y Apellidos -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label for="nombres" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Nombres Completos <span class="text-red-500">*</span></label>
-                        <input type="text" id="nombres" name="nombres" value="{{ old('nombres', $user->nombres ?? '') }}" required class="block w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('nombres') border-red-500 @enderror">
-                        @error('nombres')<p class="mt-1 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label for="apellidos" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Apellidos Completos <span class="text-red-500">*</span></label>
-                        <input type="text" id="apellidos" name="apellidos" value="{{ old('apellidos', $user->apellidos ?? '') }}" required class="block w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('apellidos') border-red-500 @enderror">
-                        @error('apellidos')<p class="mt-1 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                    </div>
-                </div>
-
-                <!-- Row 3: Security -->
+        {{-- Sección 1: Identidad --}}
+        <div class="section-card" style="margin-bottom:16px;">
+            <div class="section-header">
+                <div class="section-icon red"><i class="ph-fill ph-identification-card"></i></div>
                 <div>
-                    <label for="password" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">
-                        Contraseña 
+                    <p class="section-title">Identidad y Acceso</p>
+                    <p class="section-sub">DNI, rol y credenciales del sistema</p>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="field-grid" style="margin-bottom:14px;">
+                    {{-- DNI --}}
+                    <div class="field-group">
+                        <label class="field-label" for="dni">
+                            DNI <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-identification-card input-icon"></i>
+                            <input type="text" id="dni" name="dni"
+                                   value="{{ old('dni', $user->dni ?? '') }}"
+                                   maxlength="8"
+                                   class="form-input {{ $errors->has('dni') ? 'has-error' : '' }}"
+                                   placeholder="8 dígitos"
+                                   required>
+                        </div>
+                        @error('dni')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Rol --}}
+                    <div class="field-group">
+                        <label class="field-label" for="rol">
+                            Nivel de Rol <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-shield-star input-icon"></i>
+                            <select id="rol" name="rol" required
+                                    class="form-select {{ $errors->has('rol') ? 'has-error' : '' }}">
+                                <option value="" disabled {{ !isset($user) ? 'selected' : '' }}>Selecciona…</option>
+                                <option value="admin"    {{ old('rol', $user->rol ?? '') === 'admin'    ? 'selected' : '' }}>Administrador Total</option>
+                                <option value="operador" {{ old('rol', $user->rol ?? '') === 'operador' ? 'selected' : '' }}>Operador OTI</option>
+                                <option value="usuario"  {{ old('rol', $user->rol ?? '') === 'usuario'  ? 'selected' : '' }}>Usuario General</option>
+                            </select>
+                        </div>
+                        @error('rol')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                {{-- Contraseña --}}
+                <div class="field-group" x-data="{ show: false }">
+                    <label class="field-label" for="password">
+                        Contraseña
                         @if(isset($user))
-                            <span class="text-xs text-gray-400 font-normal ml-1">(Deja en blanco para no modificar)</span>
+                            <span class="optional">Dejar en blanco para no cambiar</span>
                         @else
-                            <span class="text-red-500">*</span>
+                            <span class="required">*</span>
                         @endif
                     </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                            <i class="ph ph-lock-key text-lg"></i>
-                        </div>
-                        <input type="password" id="password" name="password" {{ isset($user) ? '' : 'required' }} placeholder="Min. 6 caracteres" class="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('password') border-red-500 @enderror">
+                    <div class="input-wrap">
+                        <i class="ph ph-lock-key input-icon"></i>
+                        <input :type="show ? 'text' : 'password'"
+                               id="password" name="password"
+                               {{ isset($user) ? '' : 'required' }}
+                               placeholder="Mín. 6 caracteres"
+                               class="form-input {{ $errors->has('password') ? 'has-error' : '' }}"
+                               style="padding-right:40px;">
+                        <button type="button" class="pw-toggle" @click="show = !show">
+                            <i :class="show ? 'ph-fill ph-eye-slash' : 'ph-fill ph-eye'"></i>
+                        </button>
                     </div>
-                    @error('password')<p class="mt-1 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                    @error('password')
+                        <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- Sección 2: Datos Personales --}}
+        <div class="section-card" style="margin-bottom:16px;">
+            <div class="section-header">
+                <div class="section-icon gray"><i class="ph-fill ph-user"></i></div>
+                <div>
+                    <p class="section-title">Datos Personales</p>
+                    <p class="section-sub">Nombres, apellidos y contacto</p>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="field-grid" style="margin-bottom:14px;">
+                    <div class="field-group">
+                        <label class="field-label" for="nombres">
+                            Nombres <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-user input-icon"></i>
+                            <input type="text" id="nombres" name="nombres"
+                                   value="{{ old('nombres', $user->nombres ?? '') }}"
+                                   class="form-input {{ $errors->has('nombres') ? 'has-error' : '' }}"
+                                   placeholder="Ej. Carlos Andrés" required>
+                        </div>
+                        @error('nombres')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="apellidos">
+                            Apellidos <span class="required">*</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-user-list input-icon"></i>
+                            <input type="text" id="apellidos" name="apellidos"
+                                   value="{{ old('apellidos', $user->apellidos ?? '') }}"
+                                   class="form-input {{ $errors->has('apellidos') ? 'has-error' : '' }}"
+                                   placeholder="Ej. Quispe Mamani" required>
+                        </div>
+                        @error('apellidos')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
-                <div class="border-t border-gray-100 my-4"></div>
-
-                <!-- Row 4: Optional fields -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-2">
-                    <div>
-                        <label for="celular" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Teléfono Celular <span class="text-xs text-gray-400 font-normal ml-1">(Opcional)</span></label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                <i class="ph ph-phone text-lg"></i>
-                            </div>
-                            <input type="tel" id="celular" name="celular" value="{{ old('celular', $user->celular ?? '') }}" class="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all">
+                <div class="field-grid">
+                    <div class="field-group">
+                        <label class="field-label" for="celular">
+                            Celular <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-device-mobile input-icon"></i>
+                            <input type="tel" id="celular" name="celular"
+                                   value="{{ old('celular', $user->celular ?? '') }}"
+                                   class="form-input"
+                                   placeholder="9xx xxx xxx">
                         </div>
                     </div>
-
-                    <div>
-                        <label for="cargo" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Cargo Institucional <span class="text-xs text-gray-400 font-normal ml-1">(Opcional)</span></label>
-                        <input type="text" id="cargo" name="cargo" value="{{ old('cargo', $user->cargo ?? '') }}" placeholder="Ej. Director de Finanzas" class="block w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all">
+                    <div class="field-group">
+                        <label class="field-label" for="cargo">
+                            Cargo <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-briefcase input-icon"></i>
+                            <input type="text" id="cargo" name="cargo"
+                                   value="{{ old('cargo', $user->cargo ?? '') }}"
+                                   class="form-input"
+                                   placeholder="Ej. Director de Finanzas">
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Footer -->
-            <div class="px-6 py-5 bg-gray-50 border-t border-gray-100 flex items-center justify-end rounded-b-2xl">
-                <button type="submit" class="inline-flex justify-center items-center py-3 px-6 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-gore-red hover:bg-[#8A202F] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gore-red transition-all transform hover:-translate-y-0.5">
-                    <i class="ph-bold ph-floppy-disk mr-2 text-lg"></i> {{ isset($user) ? 'Guardar Cambios' : 'Registrar Nuevo Usuario' }}
+            <div class="section-footer">
+                <p class="footer-hint"><i class="ph-fill ph-info"></i>Los campos con * son obligatorios</p>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ph-bold ph-floppy-disk"></i>
+                    {{ isset($user) ? 'Guardar Cambios' : 'Registrar Usuario' }}
                 </button>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
+
 </div>
 @endsection

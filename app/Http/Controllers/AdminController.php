@@ -23,7 +23,7 @@ class AdminController extends Controller
         $enPrestamo = Movimiento::where('tipo_movimiento', 'prestamo')->count(); // Simplified for metric display
 
         $radios = Radio::with(['area', 'responsable'])->latest()->paginate(20);
-        return view('admin.inventory', compact('radios', 'totalRadios', 'operativos', 'enPrestamo', 'malogrados'));
+        return view('admin.handys.index', compact('radios', 'totalRadios', 'operativos', 'enPrestamo', 'malogrados'));
     }
 
     public function createRadio()
@@ -31,7 +31,7 @@ class AdminController extends Controller
         $otiArea = Area::where('es_interna', true)->first(); // OTI is the first internal area
         $areas = Area::all();
         $users = User::all();
-        return view('admin.inventory-form', compact('areas', 'users', 'otiArea'));
+        return view('admin.handys.form', compact('areas', 'users', 'otiArea'));
     }
 
     public function storeRadio(Request $request)
@@ -107,7 +107,7 @@ class AdminController extends Controller
             'movimientos.documentos'
         ])->findOrFail($id);
 
-        return view('admin.radio-documents', compact('radio'));
+        return view('admin.handys.documents', compact('radio'));
     }
 
     public function import(Request $request)

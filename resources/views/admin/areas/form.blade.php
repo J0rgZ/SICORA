@@ -1,165 +1,193 @@
 @extends('layouts.app')
 
 @section('title', isset($area) ? 'Editar Área' : 'Nueva Área')
+@section('page_title', isset($area) ? 'Editar Área' : 'Nueva Área')
 
 @section('content')
-<div class="max-w-4xl mx-auto">
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-8">
-        <div>
-            <h2 class="text-2xl font-bold text-gray-800 tracking-tight flex items-center">
-                <i class="ph-fill {{ isset($area) ? 'ph-pencil-simple' : 'ph-plus-circle' }} text-gore-red mr-3 text-3xl"></i> 
-                {{ isset($area) ? 'Editar Área y Gerencia' : 'Identificar Nueva Área' }}
+<div style="max-width:760px; margin:0 auto;">
+
+    {{-- Header --}}
+    <div class="page-header" style="margin-bottom:20px;">
+        <div class="page-header-left">
+            <div class="page-eyebrow"><i class="ph-fill ph-buildings"></i> Gestión de Áreas</div>
+            <h2 class="page-title">
+                <i class="ph-fill {{ isset($area) ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                {{ isset($area) ? 'Editar Área' : 'Nueva Área' }}
             </h2>
-            <p class="text-sm text-gray-500 font-medium mt-1 ml-10">
-                {{ isset($area) ? 'Modifica los datos y tipo de la dependencia' : 'Registra una nueva oficina o institución externa' }}
-            </p>
+            <p class="page-subtitle">{{ isset($area) ? 'Modifica los datos de la dependencia' : 'Registra una nueva oficina o institución' }}</p>
         </div>
-        <a href="{{ route('admin.areas.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
-            <i class="ph ph-arrow-left mr-2"></i> P. de Áreas
+        <a href="{{ route('admin.areas.index') }}" class="btn btn-ghost">
+            <i class="ph ph-arrow-left"></i> Volver
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <form action="{{ isset($area) ? route('admin.areas.update', $area) : route('admin.areas.store') }}" method="POST">
-            @csrf
-            @if(isset($area))
-                @method('PUT')
-            @endif
-            
-            <div class="p-6 md:p-8">
-                <!-- Nombre Area -->
-                <div class="mb-8">
-                    <label for="nombre" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Nombre Completo del Área / Institución <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                            <i class="ph ph-buildings text-lg"></i>
-                        </div>
-                        <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $area->nombre ?? '') }}" required placeholder="Ej. Gerencia Regional de Desarrollo Social o Policía Nacional del Perú" class="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('nombre') border-red-500 @enderror">
-                    </div>
-                    @error('nombre')<p class="mt-1 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
-                </div>
+    <form action="{{ isset($area) ? route('admin.areas.update', $area) : route('admin.areas.store') }}" method="POST">
+        @csrf
+        @if(isset($area)) @method('PUT') @endif
 
-                <!-- Tipo de Area -->
+        {{-- Nombre --}}
+        <div class="section-card" style="margin-bottom:16px;">
+            <div class="section-header">
+                <div class="section-icon red"><i class="ph-fill ph-buildings"></i></div>
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-3 ml-1">Contexto Lógico del Destino (Condiciona PDFs) <span class="text-red-500">*</span></label>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Opción Interna -->
-                        <div class="relative">
-                            <input type="radio" name="es_interna" id="es_interna_1" value="1" class="peer sr-only" {{ old('es_interna', isset($area) ? $area->es_interna : 1) == 1 ? 'checked' : '' }}>
-                            <label for="es_interna_1" class="flex flex-col p-5 border-2 border-gray-200 rounded-2xl cursor-pointer transition-all hover:bg-gray-50 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50">
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center text-indigo-700">
-                                        <i class="ph-fill ph-building text-2xl mr-2"></i>
-                                        <span class="font-bold">Área Interna (Sede GORE)</span>
-                                    </div>
-                                    <div class="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-indigo-600 flex items-center justify-center flex-shrink-0">
-                                        <div class="w-2.5 h-2.5 rounded-full bg-indigo-600 opacity-0 peer-checked:opacity-100 transition-opacity"></div>
-                                    </div>
-                                </div>
-                                <p class="text-xs text-gray-500 font-medium mb-3">Dependencias dentro de las instalaciones del Gobierno Regional. Su desplazamiento requiere estricto control.</p>
-                                <div class="mt-auto">
-                                    <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
-                                        Generará Acta de Entrega y Guía
-                                    </span>
-                                </div>
-                            </label>
-                        </div>
-
-                        <!-- Opción Externa -->
-                        <div class="relative">
-                            <input type="radio" name="es_interna" id="es_interna_0" value="0" class="peer sr-only" {{ old('es_interna', isset($area) ? $area->es_interna : 1) == 0 ? 'checked' : '' }}>
-                            <label for="es_interna_0" class="flex flex-col p-5 border-2 border-gray-200 rounded-2xl cursor-pointer transition-all hover:bg-gray-50 peer-checked:border-orange-500 peer-checked:bg-orange-50/50">
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center text-orange-700">
-                                        <i class="ph-fill ph-globe-hemisphere-west text-2xl mr-2"></i>
-                                        <span class="font-bold">Institución Externa</span>
-                                    </div>
-                                    <div class="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-orange-500 flex items-center justify-center flex-shrink-0">
-                                        <div class="w-2.5 h-2.5 rounded-full bg-orange-500 opacity-0 peer-checked:opacity-100 transition-opacity"></div>
-                                    </div>
-                                </div>
-                                <p class="text-xs text-gray-500 font-medium mb-3">Dependencias u órganos fuera de las instalaciones principales (Municipios, PNP, Redes Salud, etc).</p>
-                                <div class="mt-auto">
-                                    <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-800 px-2 py-1 rounded">
-                                        Generará solo el Acta
-                                    </span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-                    @error('es_interna')<p class="mt-2 text-xs text-red-500 font-medium ml-1"><i class="ph-fill ph-warning-circle mr-1"></i>{{ $message }}</p>@enderror
+                    <p class="section-title">Identificación del Área</p>
+                    <p class="section-sub">Nombre oficial de la dependencia o institución</p>
                 </div>
+            </div>
+            <div class="section-body">
+                <div class="field-group">
+                    <label class="field-label" for="nombre">
+                        Nombre Completo
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-wrap">
+                        <i class="ph ph-buildings input-icon"></i>
+                        <input type="text" id="nombre" name="nombre"
+                               value="{{ old('nombre', $area->nombre ?? '') }}"
+                               class="form-input {{ $errors->has('nombre') ? 'has-error' : '' }}"
+                               placeholder="Ej. Gerencia Regional de Desarrollo Social"
+                               required>
+                    </div>
+                    @error('nombre')
+                        <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+        </div>
 
-                <hr class="my-8 border-gray-100">
-
-                <!-- Campos de Contacto -->
-                <div class="mb-4">
-                    <h3 class="text-base font-bold text-gray-800 mb-4 flex items-center">
-                        <i class="ph-fill ph-address-book text-gray-400 mr-2 text-xl"></i> Información de Contacto (Opcional)
-                    </h3>
-                    <p class="text-xs text-gray-500 mb-5">Si el área es interna, el teléfono principal que ingreses aquí se aplicará y sincronizará en <b>todas</b> las demás áreas internas automáticamente.</p>
+        {{-- Tipo de área --}}
+        <div class="section-card" style="margin-bottom:16px;">
+            <div class="section-header">
+                <div class="section-icon indigo"><i class="ph-fill ph-file-text"></i></div>
+                <div>
+                    <p class="section-title">Contexto Lógico del Destino</p>
+                    <p class="section-sub">Condiciona qué documentos PDF se generan en los préstamos</p>
+                </div>
+            </div>
+            <div class="section-body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <!-- Teléfono -->
-                        <div>
-                            <label for="telefono" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Teléfono Principal</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                    <i class="ph ph-phone text-lg"></i>
-                                </div>
-                                <input type="text" id="telefono" name="telefono" value="{{ old('telefono', $area->telefono ?? '') }}" placeholder="Ej. 064-123456" class="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('telefono') border-red-500 @enderror">
-                            </div>
-                            @error('telefono')<p class="mt-1 text-xs text-red-500 font-medium ml-1">{{ $message }}</p>@enderror
+                    {{-- Interna --}}
+                    <input type="radio" name="es_interna" id="es_interna_1" value="1"
+                           class="radio-card-input" {{ old('es_interna', $area->es_interna ?? 1) == 1 ? 'checked' : '' }}>
+                    <label for="es_interna_1" class="radio-card">
+                        <div class="radio-dot" style="border-color:{{ old('es_interna', $area->es_interna ?? 1) == 1 ? '#4f46e5' : '#d1d5db' }};">
+                            <div class="radio-dot-inner"></div>
                         </div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                <i class="ph-fill ph-building" style="font-size:20px; color:#4f46e5;"></i>
+                                <span style="font-weight:700; color:#111827; font-size:13.5px;">Área Interna (GORE)</span>
+                            </div>
+                            <p style="font-size:11.5px; color:#6b7280; line-height:1.5;">Dependencias dentro de las instalaciones del Gobierno Regional.</p>
+                            <span class="badge badge-indigo" style="margin-top:8px;">Genera Acta + Guía</span>
+                        </div>
+                    </label>
 
-                        <!-- Anexo Jefe -->
-                        <div>
-                            <label for="anexo_jefe" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Anexo del Jefe</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                    <i class="ph ph-phone-call text-lg"></i>
-                                </div>
-                                <input type="text" id="anexo_jefe" name="anexo_jefe" value="{{ old('anexo_jefe', $area->anexo_jefe ?? '') }}" placeholder="Ej. 105" class="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('anexo_jefe') border-red-500 @enderror">
-                            </div>
-                            @error('anexo_jefe')<p class="mt-1 text-xs text-red-500 font-medium ml-1">{{ $message }}</p>@enderror
+                    {{-- Externa --}}
+                    <input type="radio" name="es_interna" id="es_interna_0" value="0"
+                           class="radio-card-input" {{ old('es_interna', $area->es_interna ?? 1) == 0 ? 'checked' : '' }}>
+                    <label for="es_interna_0" class="radio-card">
+                        <div class="radio-dot" style="border-color:{{ old('es_interna', $area->es_interna ?? 1) == 0 ? '#ea580c' : '#d1d5db' }};">
+                            <div class="radio-dot-inner" style="background:#ea580c;"></div>
                         </div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                <i class="ph-fill ph-globe-hemisphere-west" style="font-size:20px; color:#ea580c;"></i>
+                                <span style="font-weight:700; color:#111827; font-size:13.5px;">Institución Externa</span>
+                            </div>
+                            <p style="font-size:11.5px; color:#6b7280; line-height:1.5;">Municipios, PNP, Redes de Salud y otros externos.</p>
+                            <span class="badge badge-orange" style="margin-top:8px;">Solo Acta</span>
+                        </div>
+                    </label>
+                </div>
+                @error('es_interna')
+                    <p class="field-error" style="margin-top:8px;"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
 
-                        <!-- Anexo Secretaria -->
-                        <div>
-                            <label for="anexo_secretaria" class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Anexo de Secretaria</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                    <i class="ph ph-phone-call text-lg"></i>
-                                </div>
-                                <input type="text" id="anexo_secretaria" name="anexo_secretaria" value="{{ old('anexo_secretaria', $area->anexo_secretaria ?? '') }}" placeholder="Ej. 106" class="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gore-red focus:border-transparent transition-all @error('anexo_secretaria') border-red-500 @enderror">
-                            </div>
-                            @error('anexo_secretaria')<p class="mt-1 text-xs text-red-500 font-medium ml-1">{{ $message }}</p>@enderror
+        {{-- Contacto --}}
+        <div class="section-card" style="margin-bottom:16px;">
+            <div class="section-header">
+                <div class="section-icon gray"><i class="ph-fill ph-address-book"></i></div>
+                <div>
+                    <p class="section-title">Información de Contacto</p>
+                    <p class="section-sub">Teléfono y anexos — opcional</p>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="field-grid cols-3">
+                    <div class="field-group">
+                        <label class="field-label" for="telefono">
+                            Teléfono Principal
+                            <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-phone input-icon"></i>
+                            <input type="text" id="telefono" name="telefono"
+                                   value="{{ old('telefono', $area->telefono ?? '') }}"
+                                   class="form-input {{ $errors->has('telefono') ? 'has-error' : '' }}"
+                                   placeholder="Ej. 052-123456">
                         </div>
+                        @error('telefono')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="anexo_jefe">
+                            Anexo del Jefe
+                            <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-phone-call input-icon"></i>
+                            <input type="text" id="anexo_jefe" name="anexo_jefe"
+                                   value="{{ old('anexo_jefe', $area->anexo_jefe ?? '') }}"
+                                   class="form-input {{ $errors->has('anexo_jefe') ? 'has-error' : '' }}"
+                                   placeholder="Ej. 105">
+                        </div>
+                        @error('anexo_jefe')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="anexo_secretaria">
+                            Anexo de Secretaria
+                            <span class="optional">Opcional</span>
+                        </label>
+                        <div class="input-wrap">
+                            <i class="ph ph-phone-call input-icon"></i>
+                            <input type="text" id="anexo_secretaria" name="anexo_secretaria"
+                                   value="{{ old('anexo_secretaria', $area->anexo_secretaria ?? '') }}"
+                                   class="form-input {{ $errors->has('anexo_secretaria') ? 'has-error' : '' }}"
+                                   placeholder="Ej. 106">
+                        </div>
+                        @error('anexo_secretaria')
+                            <p class="field-error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>
-
-            <!-- Footer -->
-            <div class="px-6 py-5 bg-gray-50 border-t border-gray-100 flex items-center justify-end rounded-b-2xl">
-                <button type="submit" class="inline-flex justify-center items-center py-3 px-6 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-gore-red hover:bg-[#8A202F] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gore-red transition-all transform hover:-translate-y-0.5">
-                    <i class="ph-bold ph-floppy-disk mr-2 text-lg"></i> {{ isset($area) ? 'Guardar Cambios' : 'Registrar Área' }}
+            <div class="section-footer">
+                <p class="footer-hint">
+                    <i class="ph-fill ph-info"></i>
+                    Para áreas internas, el teléfono principal se sincroniza en todas ellas
+                </p>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ph-bold ph-floppy-disk"></i>
+                    {{ isset($area) ? 'Guardar Cambios' : 'Registrar Área' }}
                 </button>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
+
 </div>
 
 <style>
-    /* Custom logic for radio button visual tick */
-    input[type="radio"]:checked + label .w-5 {
-        border-color: currentColor;
-    }
-    input[type="radio"]#es_interna_1:checked + label .w-5 { border-color: #4f46e5; }
-    input[type="radio"]#es_interna_0:checked + label .w-5 { border-color: #f97316; }
-    
-    input[type="radio"]#es_interna_1:checked + label .w-2\.5 { opacity: 1; }
-    input[type="radio"]#es_interna_0:checked + label .w-2\.5 { opacity: 1; }
+    /* Fix radio dot on checked via JS since peer is Tailwind-dependent */
+    .radio-card-input:checked + .radio-card .radio-dot { border-color: #4f46e5; }
+    #es_interna_0:checked + .radio-card .radio-dot { border-color: #ea580c; }
+    .radio-card-input:checked + .radio-card .radio-dot-inner { opacity: 1; }
 </style>
+
 @endsection
